@@ -1,3 +1,19 @@
+const createElements = (arr) =>{
+     const htmlElements =arr.map(el => `<span class= "btn">${el}</span>`);
+     return(htmlElements.join(" "));
+}
+
+const manageSpinner = (status) =>{
+    if(status == true){
+        document.getElementById("spinner").classList.remove("hidden")
+        document.getElementById("level-container").classList.add("hidden")
+    }
+    else{
+        document.getElementById("spinner").classList.add("hidden")
+        document.getElementById("level-container").classList.remove("hidden")
+    }
+}
+
 const loadLessons = () =>{
   fetch("https://openapi.programming-hero.com/api/levels/all")
    .then((res) => res.json())
@@ -9,8 +25,46 @@ const loadWordDetails = async(id) =>{
        
          const res = await fetch(url);
          const details = await res.json();
-         console.log(details);
+         displayWordDetails(details.data);
 }
+
+
+// {word: 'Eager',
+//      meaning: 'আগ্রহী',
+//       pronunciation: 'ইগার'
+//       , level: 1, 
+//       sentence: 'The kids were eager to open their gifts.', …}
+
+const displayWordDetails = (word) =>{
+console.log(word);
+
+const detailsBox =document.getElementById("details-container");
+detailsBox.innerHTML =`
+ <div class="">
+                <h2 class="text-2xl font-bold">${word.word} (<i class="fa-solid fa-microphone-lines">
+
+                </i> :${word. pronunciation})</h2>
+            </div>
+            <div  class="">
+
+                <h2 class="text-2xl font-bold">Meaning</h2>
+                <p>${word.meaning}</p>
+            </div>
+            <div class="">
+
+                <h2 class="text-2xl font-bold">Example</h2>
+                <p>${word.sentence}</p>
+            </div>
+            <div  class="">
+                <h2 class="text-2xl font-bold">সমার্থক শব্দ গুলো</h2>
+               
+                <div  class=""> ${createElements(word.synonyms)}</div>
+            </div>
+
+`;
+document.getElementById("word_modal").showModal()
+}
+
 //remove funtion
 const removeActive = () => {
   const lessonaButton =  document.querySelectorAll(".lesson-btn");
@@ -19,7 +73,7 @@ lessonaButton.forEach((btn) => btn.classList.remove("active"))
 }
 
 const levelWord = (id) =>{
-
+manageSpinner(true)
  const url = `https://openapi.programming-hero.com/api/level/${id}`;
  fetch(url)
  .then((topic) => topic.json())
@@ -50,6 +104,7 @@ if(words.length === 0){
     <h3 class="text-center hind-siliguri-light font-bold text-3xl">নেক্সট Lesson এ যান</h3>
   </div>
         `;   
+        manageSpinner(false)
         return; 
         }
     words.forEach(word => {
@@ -70,7 +125,7 @@ if(words.length === 0){
         `
         loadLevelWord.append(card)
     });
-    
+    manageSpinner(false)
     // console.log(words);
 }
 
@@ -92,6 +147,7 @@ for(const lesson of lessons){
     //step-3: append child
     levelContainer.append(btnDiv);
 }
+
 }
 
 loadLessons()
